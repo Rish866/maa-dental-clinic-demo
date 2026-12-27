@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import type { Rig } from './Scene';
+import { chapterStarts } from '../lib/clinic';
 
 export function ScrollRig({ section, stage, rig, compact, reduced, onChapter }: {
   section: RefObject<HTMLElement | null>;
@@ -34,12 +35,12 @@ export function ScrollRig({ section, stage, rig, compact, reduced, onChapter }: 
       trigger: section.current,
       pin: stage.current,
       start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * (compact ? 2.25 : 3.1))}`,
+      end: () => `+=${Math.round(window.innerHeight * (compact ? 3.35 : 4.6))}`,
       anticipatePin: 1,
       invalidateOnRefresh: true,
       onUpdate: ({ progress }) => {
         rig.current.progress = progress;
-        const chapter = progress >= 0.73 ? 2 : progress >= 0.46 ? 1 : progress >= 0.21 ? 0 : -1;
+        const chapter = chapterStarts.findLastIndex((start) => progress >= start);
         if (chapter !== current) {
           current = chapter;
           onChapter(chapter);

@@ -1,6 +1,6 @@
 # Dr. Ma Dental & Polyclinic
 
-Clinical Sanctuary is a Next.js website preview for the Vashi practice. The sculpture and treatment diagrams are illustrative. Address and hours come from the project brief and should be confirmed by the clinic. The build contains no invented clinicians or patient reviews. The public preview is set to noindex.
+Clinical Sanctuary is a Next.js website preview for the Vashi practice. The sculpture and floor plan are illustrative concepts. Address and appointment hours come from the project brief and should be confirmed by the clinic. The public preview is set to noindex.
 
 ## Run locally
 
@@ -22,19 +22,21 @@ app/
   layout.tsx                  HTML shell and preview metadata
   page.tsx                    App Router entry
 components/
-  ClinicSite.tsx              Page layout, trust content and booking entry points
+  ClinicSite.tsx              Page layout and booking entry points
+  ClinicTrust.tsx             Interactive SVG, clinical board and review guide
+  PrimaryCTA.tsx              Magnetic button interaction
   Hero.tsx                    WebGL hero, loading state and illustrated fallback
   Scene.tsx                   R3F geometry, PBR materials, GLSL and post effects
   ScrollRig.tsx               Lenis and GSAP ScrollTrigger story progress
   TreatmentShowcase.tsx       Bento grid, magnetic accents and treatment drawers
-  BookingModal.tsx            Consultation drawer and callback integration
+  BookingModal.tsx            Slot picker, WhatsApp handoff and optional callback
 lib/
   clinic.ts                   Clinic settings, treatments and chapter copy
 next.config.ts                Static export and optional deploy subpath
 .env.example                  Public configuration examples
 ```
 
-The scene uses physical transmission, attenuation tint and clearcoat to approximate translucent enamel. Its GLSL background produces decorative caustic patterns. Neither represents a measured clinical simulation. The WebGL stage stops continuous rendering outside the viewport, caps pixel density and skips bloom and transmission on compact displays. Reduced motion removes the scroll pin, camera scrub, and parallax. Treatment information remains available in the grid when 3D is unavailable.
+The five scroll chapters share a WebGL stage. The scene uses physical transmission, attenuation tint and clearcoat to approximate translucent enamel. Its GLSL background produces decorative caustic patterns. The WebGL stage stops continuous rendering outside the viewport, caps pixel density and skips bloom and transmission on compact displays. Reduced motion removes the scroll pin, camera scrub, and parallax. Treatment information remains available in the grid when 3D is unavailable. Actual frame rates depend on the device.
 
 ## Connect clinic assets and booking
 
@@ -43,12 +45,12 @@ Copy `.env.example` to `.env.local`, set the values below, and rebuild. All `NEX
 | Item | Configuration |
 | --- | --- |
 | Model | Add a Draco-compressed `.glb` under `public/models/` and set `NEXT_PUBLIC_IMPLANT_MODEL=models/implant.glb`. Center it at the origin, Y up, roughly 2.8 scene units tall. The custom slot changes the implant model, while the aligner and family forms remain procedural. The built-in implant crown alone supports the procedural lift animation. To independently animate GLB layers, bind the model’s named nodes inside `Model` in `Scene.tsx`. |
-| Architecture or photo | Place approved images under `public/clinic/` and set `NEXT_PUBLIC_CLINIC_PHOTO=clinic/vashi.jpg`. To render an architectural GLB in the family chapter, mount the existing `Model` loader in the `Orbit` group with a second asset path. |
-| Clinicians and reviews | Replace the labeled placeholders in `ClinicSite.tsx` with approved clinician names, photographs, credentials and verified, permissioned review excerpts. |
-| Click-to-call and WhatsApp | Set `NEXT_PUBLIC_CLINIC_PHONE` and `NEXT_PUBLIC_CLINIC_WHATSAPP` to verified international numbers, with country code. The site creates a telephone link and a WhatsApp click-to-chat link. These require no WhatsApp API credentials. |
+| Architecture | The labeled concept plan and interactive zones live in `ClinicTrust.tsx`. Replace the drawing only with a clinic-approved plan if you intend to present it as the actual layout. |
+| Clinicians and reviews | `ClinicTrust.tsx` provides a clinical board for questions and three review topics. Replace these with clinician names, credentials and patient comments only once verified and approved by the practice. The review link opens a Google Maps search for the exact Vashi location. |
+| Click-to-call and WhatsApp | The preview uses the publicly listed landline from [Justdial](https://wap.justdial.com/Mumbai/Dr-Ma-Dental-Polyclinic-Near-Sector-9-Opposite-Motimala-Jewellery-Vashi/022P122396_BZDET). Confirm it directly with the clinic and override it through `NEXT_PUBLIC_CLINIC_PHONE` if required. Set `NEXT_PUBLIC_CLINIC_WHATSAPP` to the clinic-approved international WhatsApp number to select it automatically. When that number is blank the patient explicitly selects their saved contact on WhatsApp. |
 | Callback requests | Set `NEXT_PUBLIC_BOOKING_ENDPOINT` to the clinic’s public HTTPS endpoint. It receives JSON with `name`, `phone`, `treatment` (a treatment key), `day`, `time`, and `consent`. Return 2xx only after accepting the request. Configure CORS for your website origin, handle validation and spam prevention server-side, and review the clinic’s privacy and retention requirements before enabling it. |
 
-For WhatsApp Business API automation, implement requests on the booking backend with server-side tokens. Never place tokens in the static site. When the callback endpoint is blank, the appointment drawer demonstrates the flow without transmitting or persisting entries.
+For WhatsApp Business API automation, implement requests on the booking backend with server-side tokens. Never place tokens in the static site. The browser prepares the WhatsApp message locally. Opening WhatsApp shares the draft with that service and the patient chooses whether to send it. The website does not confirm appointments or store drafts. When the callback endpoint is blank, the optional callback submission is hidden.
 
 ## Deploy
 

@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, useGLTF } from '@react-three/drei';
 import { Bloom, EffectComposer, Noise } from '@react-three/postprocessing';
 import * as T from 'three';
-import { clinic } from '../lib/clinic';
+import { chapterStarts, clinic } from '../lib/clinic';
 
 export type Rig = { progress: number; pointerX: number; pointerY: number };
 
@@ -67,6 +67,16 @@ class ThreadCurve extends T.Curve<T.Vector3> {
   }
 }
 
+class RestorationRibbon extends T.Curve<T.Vector3> {
+  constructor() { super(); }
+
+  getPoint(t: number, point = new T.Vector3()) {
+    const angle = 1.15 + t * Math.PI * 1.62;
+    const radius = 0.65 + Math.sin(t * Math.PI) * 0.46;
+    return point.set(Math.cos(angle) * radius, -1.16 + t * 2.18, Math.sin(angle) * radius);
+  }
+}
+
 function crownGeometry(compact: boolean) {
   const geometry = new T.SphereGeometry(1, compact ? 32 : 64, compact ? 22 : 48);
   const points = geometry.attributes.position;
@@ -92,13 +102,24 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-function Implant({ compact, crown }: { compact: boolean; crown: MutableRefObject<T.Group | null> }) {
+function Implant({ compact, crown, ribbon }: {
+  compact: boolean; crown: MutableRefObject<T.Group | null>; ribbon: MutableRefObject<T.Group | null>;
+}) {
   const ceramic = useMemo(() => crownGeometry(compact), [compact]);
   const body = useMemo(titaniumGeometry, []);
   const thread = useMemo(() => new T.TubeGeometry(new ThreadCurve(), compact ? 110 : 210, 0.039, compact ? 6 : 10), [compact]);
-  useEffect(() => () => { ceramic.dispose(); body.dispose(); thread.dispose(); }, [ceramic, body, thread]);
+  const contour = useMemo(() => new T.TubeGeometry(new RestorationRibbon(), compact ? 44 : 92, 0.022, compact ? 6 : 9), [compact]);
+  useEffect(() => () => { ceramic.dispose(); body.dispose(); thread.dispose(); contour.dispose(); }, [ceramic, body, thread, contour]);
 
   const procedural = <>
+    <group ref={ribbon} rotation-y={-0.47}>
+      <mesh geometry={contour}>
+        <meshPhysicalMaterial color="#c8a97e" roughness={0.25} metalness={0.83} clearcoat={0.4} />
+      </mesh>
+      <mesh geometry={contour} scale={[1.06, 1, 1.06]} position-y={0.031}>
+        <meshPhysicalMaterial color="#e8ded0" roughness={0.26} metalness={0.16} clearcoat={0.52} transparent opacity={0.48} depthWrite={false} />
+      </mesh>
+    </group>
     <group ref={crown} position={[0, 0.67, 0]}>
       <mesh geometry={ceramic}><Porcelain compact={compact} /></mesh>
       <mesh rotation-x={Math.PI / 2} position-y={-0.47}>
@@ -134,13 +155,48 @@ function Aligner({ compact, shell }: { compact: boolean; shell: MutableRefObject
   </>;
 }
 
-function Orbit({ compact }: { compact: boolean }) {
+function Restoration({ compact, cap }: { compact: boolean; cap: MutableRefObject<T.Group | null> }) {
+  const shell = useMemo(() => crownGeometry(compact), [compact]);
+  useEffect(() => () => shell.dispose(), [shell]);
   return <>
-    <mesh scale={[0.82, 1.25, 0.42]}><sphereGeometry args={[0.75, 40, 26]} /><Porcelain compact={compact} /></mesh>
-    {[0, 1, 2].map((index) => <mesh key={index} rotation={[0.45 + index * 0.45, index * 1.2, -0.45]} scale={[1, 1.19, 1]}>
-      <torusGeometry args={[0.94 + 0.08 * index, 0.025, 8, compact ? 56 : 100]} />
-      <meshStandardMaterial color="#c8a97e" metalness={0.85} roughness={0.26} />
-    </mesh>)}
+    <group ref={cap} position-y={0.52}><mesh geometry={shell} scale={[1.05, 0.48, 1.05]}><Porcelain compact={compact} /></mesh></group>
+    <mesh geometry={shell} position-y={-0.24} scale={[0.8, 0.71, 0.8]}>
+      <meshPhysicalMaterial color="#b08365" roughness={0.31} metalness={0.46} clearcoat={0.55} />
+    </mesh>
+    <mesh position-y={-0.38} rotation-x={Math.PI / 2}>
+      <torusGeometry args={[0.61, 0.03, 10, 68]} />
+      <meshStandardMaterial color="#c8a97e" metalness={0.88} roughness={0.27} />
+    </mesh>
+  </>;
+}
+
+function FamilyForms({ compact }: { compact: boolean }) {
+  const ceramic = useMemo(() => crownGeometry(compact), [compact]);
+  useEffect(() => () => ceramic.dispose(), [ceramic]);
+  return <>
+    <mesh geometry={ceramic} position={[-0.31, 0.38, -0.12]} scale={[1.1, 1.32, 0.75]} rotation-z={0.14}><Porcelain compact={compact} /></mesh>
+    <mesh geometry={ceramic} position={[0.64, -0.29, 0.1]} scale={[0.68, 0.86, 0.69]} rotation-z={-0.36}><Porcelain compact={compact} /></mesh>
+    <mesh geometry={ceramic} position={[-0.47, -0.70, 0.41]} scale={[0.49, 0.55, 0.39]} rotation-z={0.34}>
+      <meshPhysicalMaterial color="#c8a97e" roughness={0.24} metalness={0.8} clearcoat={0.77} />
+    </mesh>
+  </>;
+}
+
+function PolyclinicForms({ compact, layer }: { compact: boolean; layer: MutableRefObject<T.Group | null> }) {
+  return <>
+    <mesh rotation={[0.22, 0.05, -0.31]} scale={[1, 1.23, 0.4]}>
+      <sphereGeometry args={[0.85, 48, 28]} /><Porcelain compact={compact} />
+    </mesh>
+    <group ref={layer} position-z={0.39}>
+      <mesh rotation={[0.3, 0, -0.35]} scale={[0.84, 1.08, 0.27]}>
+        <sphereGeometry args={[0.78, 48, 28]} />
+        <meshPhysicalMaterial color="#dbccbc" roughness={0.14} clearcoat={1} transmission={compact ? 0 : 0.24} opacity={0.69} transparent depthWrite={false} />
+      </mesh>
+      <mesh rotation={[0.22, -0.4, 0.16]} scale={[0.85, 1.13, 1]}>
+        <torusGeometry args={[0.89, 0.03, 10, compact ? 55 : 90]} />
+        <meshStandardMaterial color="#c8a97e" metalness={0.9} roughness={0.24} />
+      </mesh>
+    </group>
   </>;
 }
 
@@ -148,8 +204,13 @@ function Sculptures({ rig, compact, reduced }: { rig: MutableRefObject<Rig>; com
   const root = useRef<T.Group | null>(null);
   const implant = useRef<T.Group | null>(null);
   const aligner = useRef<T.Group | null>(null);
-  const orbit = useRef<T.Group | null>(null);
+  const restoration = useRef<T.Group | null>(null);
+  const family = useRef<T.Group | null>(null);
+  const polyclinic = useRef<T.Group | null>(null);
+  const restorationCap = useRef<T.Group | null>(null);
+  const skinLayer = useRef<T.Group | null>(null);
   const crown = useRef<T.Group | null>(null);
+  const ribbon = useRef<T.Group | null>(null);
   const alignerShell = useRef<T.Group | null>(null);
   const elapsed = useRef(0);
   const p = useRef(0);
@@ -157,34 +218,49 @@ function Sculptures({ rig, compact, reduced }: { rig: MutableRefObject<Rig>; com
   useEffect(() => { if (reduced) invalidate(); }, [invalidate, reduced, viewport]);
 
   useFrame((state, delta) => {
-    if (!root.current || !implant.current || !aligner.current || !orbit.current) return;
+    if (!root.current || !implant.current || !aligner.current || !restoration.current || !family.current || !polyclinic.current) return;
     const ease = T.MathUtils.smoothstep;
     p.current = reduced ? 0 : T.MathUtils.damp(p.current, rig.current.progress, 7, delta);
     const value = p.current;
     elapsed.current += delta;
     const settle = reduced ? 1 : ease(elapsed.current, 0, 1.15);
-    const first = ease(value, 0.35, 0.46);
-    const second = ease(value, 0.61, 0.73);
+    const first = ease(value, chapterStarts[1] - 0.04, chapterStarts[1] + 0.07);
+    const second = ease(value, chapterStarts[2] - 0.045, chapterStarts[2] + 0.065);
+    const third = ease(value, chapterStarts[3] - 0.045, chapterStarts[3] + 0.06);
+    const fourth = ease(value, chapterStarts[4] - 0.044, chapterStarts[4] + 0.065);
     const x = compact ? 0.62 : Math.min(viewport.width * 0.27, 2.5);
     root.current.position.set(x + (reduced ? 0 : rig.current.pointerX * 0.1), (compact ? -0.29 : -0.04) + (reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.52) * 0.035 + rig.current.pointerY * 0.08), 0);
     root.current.scale.setScalar((compact ? 0.85 : 1.17) * (0.85 + 0.15 * settle));
     root.current.rotation.set(0.12 + value * 0.25, -0.42 + value * 1.75, -0.21 + value * 0.32);
     implant.current.scale.setScalar(1 - first);
     aligner.current.scale.setScalar((first - second) * 1.32);
-    orbit.current.scale.setScalar(second);
+    restoration.current.scale.setScalar((second - third) * 1.13);
+    family.current.scale.setScalar((third - fourth) * 1.16);
+    polyclinic.current.scale.setScalar(fourth * 1.16);
     implant.current.visible = first < 0.999;
     aligner.current.visible = first - second > 0.001;
-    orbit.current.visible = second > 0.001;
-    if (crown.current) crown.current.position.y = 0.67 + 0.6 * ease(value, 0.06, 0.31);
-    if (alignerShell.current) alignerShell.current.position.y = 0.35 * ease(value, 0.42, 0.6);
-    state.camera.position.z = 7.6 - 0.65 * ease(value, 0, 0.85) + (1 - settle) * 0.45;
+    restoration.current.visible = second - third > 0.001;
+    family.current.visible = third - fourth > 0.001;
+    polyclinic.current.visible = fourth > 0.001;
+    if (crown.current) crown.current.position.y = 0.67 + 0.69 * ease(value, 0.07, 0.29);
+    if (ribbon.current) {
+      const separation = ease(value, 0.04, 0.30);
+      ribbon.current.rotation.y = -0.47 - separation * 0.81;
+      ribbon.current.scale.setScalar(1 + separation * 0.19);
+    }
+    if (alignerShell.current) alignerShell.current.position.y = 0.48 * ease(value, 0.32, 0.46);
+    if (restorationCap.current) restorationCap.current.position.y = 0.52 + 0.56 * ease(value, 0.49, 0.65);
+    if (skinLayer.current) skinLayer.current.position.z = 0.39 + 0.3 * ease(value, 0.85, 0.98);
+    state.camera.position.z = 7.6 - 0.7 * ease(value, 0, 0.85) + (1 - settle) * 0.45;
     state.camera.updateMatrixWorld();
   });
 
   return <group ref={root}>
-    <group ref={implant}><Implant compact={compact} crown={crown} /></group>
+    <group ref={implant}><Implant compact={compact} crown={crown} ribbon={ribbon} /></group>
     <group ref={aligner} visible={false}><Aligner compact={compact} shell={alignerShell} /></group>
-    <group ref={orbit} visible={false}><Orbit compact={compact} /></group>
+    <group ref={restoration} visible={false}><Restoration compact={compact} cap={restorationCap} /></group>
+    <group ref={family} visible={false}><FamilyForms compact={compact} /></group>
+    <group ref={polyclinic} visible={false}><PolyclinicForms compact={compact} layer={skinLayer} /></group>
   </group>;
 }
 

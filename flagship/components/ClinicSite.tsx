@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { BookingModal } from './BookingModal';
 import { Hero } from './Hero';
 import { TreatmentShowcase } from './TreatmentShowcase';
+import { ClinicTrust } from './ClinicTrust';
+import { PrimaryCTA } from './PrimaryCTA';
 import { clinic } from '../lib/clinic';
 
 export default function ClinicSite() {
@@ -25,38 +27,25 @@ export default function ClinicSite() {
       <main id="main">
         <Hero onBook={openBooking} />
         <TreatmentShowcase onBook={openBooking} />
-        <section className="trust" id="experience" aria-labelledby="experience-title">
-          <div className="shell trust-inner">
-            <div className="trust-heading"><p className="eyebrow"><span /> THE VASHI CLINIC</p><h2 id="experience-title">Care, close<br /> <em>to home.</em></h2></div>
-            <div className="location-panel">
-              <p className="eyebrow"><span /> LOCATION &amp; APPOINTMENTS</p>
-              <h3>Sector 9, Vashi.</h3>
-              <address>{clinic.address}</address>
-              <p className="hours"><time dateTime="09:00">9:00 AM</time> – <time dateTime="21:00">9:00 PM</time><small>Confirm your preferred slot with the clinic.</small></p>
-              <a className="pill dark-pill" target="_blank" rel="noreferrer" href={clinic.directions}>Get directions <span aria-hidden="true">↗</span></a>
-            </div>
-            <div className="clinic-assets">
-              {clinic.photo ? <div className="clinic-photo" role="img" aria-label="Dr. Ma Dental & Polyclinic" style={{ backgroundImage: `url("${clinic.photo}")` }} /> : <div className="asset-slot"><span>CLINIC PHOTOGRAPHY</span><p>Space for approved photographs of the Vashi practice.</p></div>}
-              <div className="asset-slot"><span>YOUR CLINICAL TEAM</span><p>Clinician profiles and credentials to be supplied by the practice.</p></div>
-              <div className="asset-slot"><span>PATIENT EXPERIENCES</span><p>Space for verified patient reviews, shared with permission.</p></div>
-            </div>
-          </div>
-        </section>
+        <ClinicTrust />
         <section className="closing">
           <div className="shell closing-inner">
             <p className="eyebrow"><span /> YOUR FIRST CONSULTATION</p>
             <h2>Let’s talk about<br /><em>your care.</em></h2>
-            <button type="button" className="pill gold" onClick={() => openBooking()}>Book a Consultation <span aria-hidden="true">↗</span></button>
+            <PrimaryCTA onClick={() => openBooking()} />
           </div>
         </section>
       </main>
       <footer className="shell footer">
-        <span>Dr. Ma Dental &amp; Polyclinic</span><span>Website preview · Vashi, Navi Mumbai</span><a href="#top">Back to top ↑</a>
+        <span>Dr. Ma Dental &amp; Polyclinic</span><span>Vashi, Navi Mumbai · Website preview</span><a href="#top">Back to top ↑</a>
       </footer>
-      <aside className="quick-book" aria-label="Quick booking">
+      <aside className="quick-book desktop-book" aria-label="Quick booking">
+        <PrimaryCTA onClick={() => openBooking()} />
+      </aside>
+      <aside className="quick-book mobile-book" aria-label="Quick contact">
+        {clinic.whatsapp ? <a href={`https://wa.me/${clinic.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp</a> : <button type="button" onClick={() => openBooking()}>WhatsApp</button>}
         {clinic.phone && <a href={`tel:+${clinic.phone}`}>Call</a>}
-        {clinic.whatsapp && <a href={`https://wa.me/${clinic.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp</a>}
-        <button className="pill gold" type="button" onClick={() => openBooking()}>Book a Consultation <span aria-hidden="true">↗</span></button>
+        <a href={clinic.directions} target="_blank" rel="noreferrer">Directions <span aria-hidden="true">↗</span></a>
       </aside>
       {booking && <BookingModal initialTreatment={booking.treatment} onClose={() => setBooking(null)} />}
     </>
