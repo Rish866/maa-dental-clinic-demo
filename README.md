@@ -2,6 +2,10 @@
 
 [Open the live preview](https://rish866.github.io/maa-dental-clinic-demo/)
 
+## Dr. Ma flagship
+
+[Open the Clinical Sanctuary flagship preview](https://rish866.github.io/maa-dental-clinic-demo/flagship/). The separate Next.js source, setup guide, and clinic integration instructions are in [flagship/](flagship/README.md).
+
 This client preview uses sample services and generated concept imagery. The appointment planner keeps all input in the browser and does not send or store appointment requests. Replace the sample content and connect a clinic-approved booking system before using it as an official clinic website.
 
 ## Run and publish
