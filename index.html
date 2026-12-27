@@ -3,80 +3,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Maa Dental Clinic, a sample dental clinic website with an interactive 3D tooth.">
-  <title>Maa Dental Clinic · A little more reason to smile</title>
+  <meta name="theme-color" content="#f9faf5">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Explore the Maa Dental Clinic website concept, with an interactive 3D smile studio and a sample appointment experience.">
+  <title>Maa Dental Clinic | A calmer kind of dental care</title>
   <style>/* INLINE_STYLES */</style>
 </head>
 <body>
-  <header class="header shell">
-    <a class="brand" href="#home"><span class="mark" aria-hidden="true">✦</span>Maa Dental<span class="clinic">Clinic</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#treatments">Treatments</a>
-      <a href="#visit">Visit us</a>
-    </nav>
-    <a class="button header-cta" href="#appointment">Book a visit <span aria-hidden="true">↗</span></a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header">
+      <a class="brand" href="#main" aria-label="Maa Dental Clinic home">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Maa Dental<small>CLINIC</small></span>
+      </a>
+      <button type="button" class="menu-button" aria-expanded="false" aria-controls="navigation" hidden>Menu <span aria-hidden="true">☰</span></button>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="#treatments">Treatments</a>
+        <a href="#experience">The experience</a>
+        <a href="#faq">FAQs</a>
+      </nav>
+      <a class="button small header-cta" href="#appointment">Plan a visit <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
-  <main id="home" class="shell">
-    <section class="hero" aria-labelledby="hero-title">
+  <main id="main">
+    <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span></span> FAMILY DENTAL CARE</p>
-        <h1 id="hero-title">A little more<br>reason to <em>smile.</em></h1>
-        <p class="intro">Gentle dental care for the whole family, from your first check-up to a smile you feel good about.</p>
-        <div class="hero-links">
-          <a class="button primary" href="#appointment">Book an appointment <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="#treatments">Explore treatments <span aria-hidden="true">↓</span></a>
+        <p class="kicker"><span></span> FAMILY &amp; COSMETIC DENTISTRY</p>
+        <h1 id="hero-title">A calmer kind <em>of dental care.</em></h1>
+        <p class="hero-intro">From routine checkups to a smile you feel at home in. Care that starts by listening.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#appointment">Plan your first visit <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#treatments">Explore care <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <div class="viewer" id="viewer">
+        <div class="viewer-grid" aria-hidden="true"></div>
         <div class="ring ring-outer" aria-hidden="true"></div>
         <div class="ring ring-inner" aria-hidden="true"></div>
-        <span class="spark spark-one" aria-hidden="true">✦</span>
-        <span class="spark spark-two" aria-hidden="true">✧</span>
         <div class="tooth-fallback" aria-hidden="true">🦷</div>
         <div class="stage" id="tooth-stage" role="group" aria-label="Interactive 3D tooth" aria-describedby="tooth-help"></div>
-        <div class="stage-caption">
-          <span id="tooth-help">3D viewer loading</span>
-          <button class="reset" id="reset-tooth" type="button" aria-label="Reset 3D tooth view" title="Reset view" hidden>↺</button>
+        <div class="viewer-label"><span class="live-dot"></span> THE SMILE STUDIO <span class="view-tag">3D</span></div>
+        <div class="viewer-footer">
+          <span id="tooth-help">Loading 3D viewer</span>
+          <div class="view-controls" id="view-controls" aria-label="Tooth views" role="group" hidden>
+            <button type="button" data-view="front" aria-pressed="true">Front</button>
+            <button type="button" data-view="side" aria-pressed="false">Side</button>
+            <button type="button" data-view="top" aria-pressed="false">Top</button>
+            <button type="button" id="reset-tooth" aria-label="Reset 3D tooth view" title="Reset view">↺</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="treatments" id="treatments" aria-labelledby="treatments-title">
-      <p class="eyebrow"><span></span> OUR TREATMENTS</p>
-      <h2 id="treatments-title">Care for every smile.</h2>
-      <div class="cards">
-        <article><span class="service-icon" aria-hidden="true">＋</span><h3>Check-ups &amp; cleaning</h3><p>Routine exams and professional cleaning to help you stay on top of your oral health.</p></article>
-        <article><span class="service-icon" aria-hidden="true">✧</span><h3>Smile aesthetics</h3><p>Talk through whitening and cosmetic options that fit your goals.</p></article>
-        <article><span class="service-icon" aria-hidden="true">♡</span><h3>Restorative care</h3><p>Explore fillings, crowns, and ways to restore a tooth’s comfort and function.</p></article>
+    <section class="services section shell" id="treatments" aria-labelledby="services-title">
+      <div class="section-heading">
+        <div><p class="kicker"><span></span> TREATMENTS</p><h2 id="services-title">Find the care <em>you need.</em></h2></div>
+        <p>Start with the reason you’re coming in. We’ll talk through the options together.</p>
+      </div>
+      <div class="services-layout">
+        <figure class="care-image">
+          <img src="<!-- PORTRAIT_ASSET -->" alt="Editorial portrait of a smiling woman" loading="lazy" width="1200" height="800">
+        </figure>
+        <div class="service-list">
+          <details name="service" open>
+            <summary><span>Preventive care</span><span class="disclosure" aria-hidden="true"></span></summary>
+            <p>Regular exams, professional cleaning, and advice for looking after your teeth between visits.</p>
+            <a class="text-link select-care" href="#appointment" data-treatment="Preventive care">Plan a checkup <span aria-hidden="true">↗</span></a>
+          </details>
+          <details name="service">
+            <summary><span>Cosmetic dentistry</span><span class="disclosure" aria-hidden="true"></span></summary>
+            <p>Talk through whitening and other cosmetic options based on the changes you want to make.</p>
+            <a class="text-link select-care" href="#appointment" data-treatment="Cosmetic dentistry">Plan a consultation <span aria-hidden="true">↗</span></a>
+          </details>
+          <details name="service">
+            <summary><span>Restorative dentistry</span><span class="disclosure" aria-hidden="true"></span></summary>
+            <p>Discuss fillings, crowns, and options for damaged or missing teeth.</p>
+            <a class="text-link select-care" href="#appointment" data-treatment="Restorative dentistry">Discuss your options <span aria-hidden="true">↗</span></a>
+          </details>
+        </div>
       </div>
     </section>
 
-    <section class="visit" id="visit" aria-labelledby="visit-title">
-      <div>
-        <p class="eyebrow"><span></span> PLAN YOUR VISIT</p>
-        <h2 id="visit-title">Let’s get you smiling.</h2>
-        <p class="visit-copy">Try the appointment form to see how a patient could request a visit.</p>
-        <dl><dt>Sample clinic hours</dt><dd>Mon–Sat · 10:00 AM–7:00 PM<br>Sunday · Closed</dd></dl>
+    <section class="experience" id="experience" aria-labelledby="experience-title">
+      <div class="shell experience-layout">
+        <figure class="studio-image">
+          <img src="<!-- STUDIO_ASSET -->" alt="Concept rendering of a sunlit dental studio" loading="lazy" width="1200" height="800">
+          <figcaption>Concept imagery</figcaption>
+        </figure>
+        <div class="experience-copy">
+          <p class="kicker"><span></span> THE FIRST VISIT</p>
+          <h2 id="experience-title">A visit at <em>your pace.</em></h2>
+          <ol class="visit-steps">
+            <li><strong>Tell us what brings you in.</strong><p>Share what’s on your mind, including any worries about the visit.</p></li>
+            <li><strong>Look at your options together.</strong><p>We’ll make time to go over what we find and answer your questions.</p></li>
+            <li><strong>Decide what comes next.</strong><p>Leave with a clear idea of your options and the next step you’re comfortable taking.</p></li>
+          </ol>
+        </div>
       </div>
-      <form id="appointment">
-        <h3>Request a visit</h3>
-        <p class="form-note">Demo form. Use sample details here.</p>
-        <label for="patient">Your name</label>
-        <input id="patient" name="patient" required maxlength="80" placeholder="e.g. Asha Sharma">
-        <label for="treatment">What can we help with?</label>
-        <select id="treatment" name="treatment" required>
-          <option value="">Choose a treatment</option>
-          <option>Check-up &amp; cleaning</option>
-          <option>Smile aesthetics</option>
-          <option>Restorative care</option>
-          <option>Something else</option>
-        </select>
-        <button class="button primary" type="submit">Try demo booking <span aria-hidden="true">↗</span></button>
-        <p class="form-status" id="form-status" role="status"></p>
-      </form>
+    </section>
+
+    <section class="section shell faq" id="faq" aria-labelledby="faq-title">
+      <div>
+        <p class="kicker"><span></span> BEFORE YOU VISIT</p>
+        <h2 id="faq-title">Good to <em>know.</em></h2>
+      </div>
+      <div class="faq-list">
+        <details><summary>What should I bring to a first visit?<span class="disclosure" aria-hidden="true"></span></summary><p>Bring any recent dental records you have and a list of medications or allergies you want your dentist to know about.</p></details>
+        <details><summary>What if I’m nervous about dental visits?<span class="disclosure" aria-hidden="true"></span></summary><p>Tell the team before the exam. You can ask them to explain each step or agree on a signal to pause.</p></details>
+        <details><summary>Can I book an appointment from this site?<span class="disclosure" aria-hidden="true"></span></summary><p>This is a website concept. You can try the appointment planner with sample details, and the confirmation stays on your device.</p></details>
+      </div>
+    </section>
+
+    <section class="booking" id="appointment" aria-labelledby="booking-title">
+      <div class="shell booking-layout">
+        <div class="booking-copy">
+          <p class="kicker"><span></span> APPOINTMENT PLANNER</p>
+          <h2 id="booking-title">Let’s plan <em>your visit.</em></h2>
+          <p>Choose what brings you in and when you’d prefer to visit.</p>
+          <p class="booking-note">Website demo · Use sample details. This form creates a preview on your device.</p>
+        </div>
+        <form id="visit-form" autocomplete="off">
+          <h3>Visit preferences</h3>
+          <label for="treatment">Reason for visiting</label>
+          <select id="treatment" name="treatment" required>
+            <option value="">Choose an option</option>
+            <option>Preventive care</option><option>Cosmetic dentistry</option>
+            <option>Restorative dentistry</option><option>Something else</option>
+          </select>
+          <div class="form-row">
+            <div><label for="patient">Sample first name</label><input id="patient" name="patient" required maxlength="60" placeholder="e.g. Asha"></div>
+            <div><label for="time-window">Preferred time</label><select id="time-window" name="time" required><option value="">Choose a time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+          </div>
+          <button class="button primary" type="submit" disabled>Preview my visit <span aria-hidden="true">↗</span></button>
+          <p class="form-status" id="form-status" role="status"></p>
+          <noscript><p>Enable JavaScript to try the appointment planner.</p></noscript>
+        </form>
+      </div>
     </section>
   </main>
-  <footer class="shell footer"><span>Maa Dental Clinic</span><span>Website demo · Sample clinic information</span></footer>
+  <footer class="shell footer">
+    <strong>Maa Dental Clinic</strong>
+    <span>Website concept · Sample services and generated imagery</span>
+    <a class="text-link" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
   <script>/* INLINE_SCRIPT */</script>
 </body>
 </html>

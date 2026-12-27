@@ -1,17 +1,35 @@
 import * as THREE from 'three';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const form = document.querySelector('#appointment');
+const form = document.querySelector('#visit-form');
 const formStatus = document.querySelector('#form-status');
+const treatment = document.querySelector('#treatment');
+const menu = document.querySelector('.menu-button');
 
+menu.hidden = false;
+menu.addEventListener('click', () => {
+  menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') === 'false'));
+});
+document.querySelectorAll('nav a').forEach((link) => {
+  link.addEventListener('click', () => menu.setAttribute('aria-expanded', 'false'));
+});
+document.querySelectorAll('.select-care').forEach((link) => {
+  link.addEventListener('click', () => {
+    treatment.value = link.dataset.treatment;
+    formStatus.textContent = '';
+  });
+});
 form.addEventListener('input', () => { formStatus.textContent = ''; });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  const name = new FormData(form).get('patient').trim();
+  const fields = new FormData(form);
+  const name = fields.get('patient').trim();
   formStatus.textContent = name
-    ? `Thanks, ${name}. This was a demo. No appointment was booked.`
+    ? `${name} · ${fields.get('treatment')} · ${fields.get('time')}. No appointment was booked.`
     : 'Please enter a sample name.';
 });
+form.querySelector('button[type="submit"]').disabled = false;
 
 // Positive values are inside an oval. Zero is its surface.
 function oval(x, y, z, cx, cy, cz, rx, ry, rz) {
@@ -40,10 +58,10 @@ function toothField(x, y, z) {
 
 function makeTooth() {
   const enamel = new THREE.MeshPhysicalMaterial({
-    color: 0xfff9ed,
-    roughness: 0.3,
-    clearcoat: 0.45,
-    clearcoatRoughness: 0.24
+    color: 0xfff5e2,
+    roughness: 0.24,
+    clearcoat: 0.63,
+    clearcoatRoughness: 0.18
   });
   const resolution = 56;
   const tooth = new MarchingCubes(resolution, enamel, false, false, 45000);
@@ -88,16 +106,24 @@ function startViewer() {
   const stage = document.querySelector('#tooth-stage');
   const viewer = document.querySelector('#viewer');
   const help = document.querySelector('#tooth-help');
+  const controls = document.querySelector('#view-controls');
+  const viewButtons = [...controls.querySelectorAll('[data-view]')];
   const reset = document.querySelector('#reset-tooth');
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
+  renderer.toneMappingExposure = 1.03;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   stage.append(renderer.domElement);
 
   const scene = new THREE.Scene();
+  const studio = new RoomEnvironment();
+  const reflections = new THREE.PMREMGenerator(renderer);
+  scene.environment = reflections.fromScene(studio, 0.04).texture;
+  scene.environmentIntensity = 0.92;
+  studio.dispose();
+  reflections.dispose();
   const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 40);
   const tooth = makeTooth();
   const pivot = new THREE.Group();
@@ -106,35 +132,73 @@ function startViewer() {
   pivot.add(tooth);
   scene.add(pivot);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x79ab98, 2.05));
-  const key = new THREE.DirectionalLight(0xfff8ec, 3.25);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6e947f, 1.1));
+  const key = new THREE.DirectionalLight(0xfff8ec, 2.55);
   key.position.set(-3, 5, 4);
-  const rim = new THREE.DirectionalLight(0xc1ffe7, 2.4);
+  const rim = new THREE.DirectionalLight(0xc1ffe7, 2.1);
   rim.position.set(2, 2, -4);
   scene.add(key, rim);
   addShadow(scene);
 
-  const initial = { x: 0.23, y: -0.35 };
+  const views = {
+    front: [0.31, -0.52, -0.16],
+    side: [0.19, 1.05, -0.11],
+    top: [1.31, -0.38, 0]
+  };
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let animationFrame = 0;
+
   function draw() {
     renderer.render(scene, camera);
   }
-  function resetView() {
-    pivot.rotation.set(initial.x, initial.y, -0.13);
-    draw();
+  function markView(view) {
+    viewButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    });
+  }
+  function stopTransition() {
+    cancelAnimationFrame(animationFrame);
+  }
+  function showView(view, animate = false) {
+    stopTransition();
+    markView(view);
+    const [x, y, z] = views[view];
+    if (!animate || motion.matches) {
+      pivot.rotation.set(x, y, z);
+      draw();
+      return;
+    }
+    const start = pivot.rotation.clone();
+    const turn = THREE.MathUtils.euclideanModulo(y - start.y + Math.PI, Math.PI * 2) - Math.PI;
+    const began = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - began) / 380, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      pivot.rotation.set(
+        THREE.MathUtils.lerp(start.x, x, eased),
+        start.y + turn * eased,
+        THREE.MathUtils.lerp(start.z, z, eased)
+      );
+      draw();
+      if (progress < 1) animationFrame = requestAnimationFrame(tick);
+    }
+    animationFrame = requestAnimationFrame(tick);
   }
   function resize() {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     if (!width || !height) return;
     camera.aspect = width / height;
-    camera.position.set(0, 0.55, Math.max(6.5, 5.4 / camera.aspect));
+    camera.position.set(0, 0.6, Math.max(6.1, 5.3 / camera.aspect));
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     draw();
   }
   function rotate(x, y) {
-    pivot.rotation.x = THREE.MathUtils.clamp(pivot.rotation.x + x, -1.3, 1.3);
+    stopTransition();
+    markView(null);
+    pivot.rotation.x = THREE.MathUtils.clamp(pivot.rotation.x + x, -1.42, 1.42);
     pivot.rotation.y += y;
     draw();
   }
@@ -167,19 +231,20 @@ function startViewer() {
     event.preventDefault();
     rotate(...step);
   });
-  reset.addEventListener('click', resetView);
+  viewButtons.forEach((button) => button.addEventListener('click', () => showView(button.dataset.view, true)));
+  reset.addEventListener('click', () => showView('front'));
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();
     viewer.classList.remove('ready');
-    reset.hidden = true;
+    controls.hidden = true;
     stage.removeAttribute('tabindex');
     help.textContent = '3D viewer temporarily unavailable';
   });
   function showViewer() {
     viewer.classList.add('ready');
-    reset.hidden = false;
+    controls.hidden = false;
     stage.tabIndex = 0;
-    help.textContent = '↔  Drag or use arrow keys';
+    help.textContent = 'Drag to rotate · Arrow keys supported';
   }
   canvas.addEventListener('webglcontextrestored', () => {
     resize();
@@ -187,7 +252,7 @@ function startViewer() {
   });
 
   resize();
-  resetView();
+  showView('front');
   new ResizeObserver(resize).observe(stage);
   showViewer();
 }

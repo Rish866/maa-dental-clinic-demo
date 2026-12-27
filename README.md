@@ -1,28 +1,30 @@
-# Maa Dental Clinic · Three.js demo
+# Maa Dental Clinic · Three.js concept
 
 [Open the live preview](https://rish866.github.io/maa-dental-clinic-demo/)
 
-GitHub Pages publishes the bundled preview from `docs/index.html` on the `main` branch. To rebuild the preview for publishing, run `npm run build -- docs/index.html` and commit the result with your source changes.
+This client preview uses sample services and generated concept imagery. The appointment planner keeps all input in the browser and does not send or store appointment requests. Replace the sample content and connect a clinic-approved booking system before using it as an official clinic website.
 
-The standalone Maa-Dental-Clinic.html can open in Chrome or Edge with a double-click. Three.js is bundled inside it, so the preview works offline on devices with WebGL 2. The page shows a static tooth when 3D is unavailable.
+## Run and publish
 
-The clinic name comes from the shared Google link. The services and hours are sample content. The appointment form runs locally and sends no data.
-
-## Make changes
-
-Unzip the source folder. Open a terminal in the folder with package.json and run:
-
-```powershell
-npm install
+```sh
+npm ci
 npm run build
 ```
 
-Open dist/index.html after each build to see your changes.
+Open `dist/index.html` in a modern browser. The build embeds fonts, images, and the Three.js bundle, so it can also be opened offline. GitHub Pages publishes the checked-in `docs/index.html` from `main`. To publish changes, run `npm run build -- docs/index.html` and commit the result alongside the source.
 
-## How the 3D tooth works
+`npm test` smoke-tests the built site in Chromium. Set `DENTAL_BROWSER` to your Chromium executable if Chrome is installed in a different location. To check the live deployment, pass its URL after `npm test --`.
 
-1. In main.js, **toothField()** places rounded shapes for the crown, four bumps on top, and two roots. For each point it returns a number that says whether that point is inside or outside the tooth.
-2. **makeTooth()** samples those numbers on a 3D grid. The Three.js Marching Cubes helper turns the boundary into a mesh. The enamel material and lights give it depth.
-3. **startViewer()** creates the scene (everything in 3D), camera (your viewpoint), and renderer (what draws onto the page). Dragging or pressing an arrow key changes the group's rotation and redraws the scene. On touchscreens, horizontal swipes turn the tooth and vertical swipes scroll the page.
+## How the site works
 
-Try changing the enamel color in **makeTooth()**, or change the **initial** angles inside **startViewer()** for a different starting view. Edit **index.html** for clinic copy and **styles.css** for layout and colors.
+- **`index.html`** holds the page content, treatment disclosures, and appointment fields.
+- **`styles.css`** defines the mint and ivory design system, typography, and mobile layouts.
+- **`main.js`** samples a shape made of blended ovals and builds an original Three.js tooth mesh with Marching Cubes. The enamel gets its highlights from a generated studio environment and directional lights. Buttons select preset front, side, or top views, and pointer or keyboard input rotates the mesh. Preset transitions respect the reduced-motion preference.
+- **`build.mjs`** bundles the scripts and embeds the production assets and third-party license notices.
+
+## Image generation
+
+The built-in image generator created two fictional editorial visuals. They do not depict the actual clinic or its patients.
+
+- **`assets/editorial-portrait.jpg`** — Premium dental brand editorial photograph. Landscape 3:2 that can crop square. Close natural portrait of a South Asian woman in her early thirties with dark hair loosely tied back, warm near-profile spontaneous smile looking toward soft daylight just outside frame, off-white linen shirt. Muted pale sage plaster background, gentle shadows, real skin texture, sophisticated restrained magazine photography and ivory-mint color grading. Center the face for cropping. No text, logos, or watermark.
+- **`assets/studio-concept.jpg`** — Website editorial photo, landscape 3:2. Architectural Digest style interior photograph of a sophisticated contemporary Indian dental studio concept, quiet oak cabinetry and pale ivory travertine, soft sage dental chair and tasteful clinical equipment, large arched window with gently patterned sunlight falling from the left, modern and welcoming. A few olive branches and natural cotton. Mint green and warm ivory, photojournalistic real material textures, beautifully graded but believable. Main treatment chair fully visible just right of center. No people, signage, text, logos, or watermark.

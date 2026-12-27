@@ -2,7 +2,17 @@
   "name": "maa-dental-clinic-demo",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build.mjs", "test": "node verify.mjs" },
-  "dependencies": { "three": "0.188.0" },
-  "devDependencies": { "esbuild": "^0.25.0", "playwright-core": "^1.52.0" }
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node verify.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.52.0"
+  }
 }
