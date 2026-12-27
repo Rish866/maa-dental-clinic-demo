@@ -25,6 +25,7 @@ export function Hero({ onBook }: { onBook: (treatment?: string) => void }) {
   const [mode, setMode] = useState({ compact: false, reduced: true, initialized: false });
   const [scene, setScene] = useState<'idle' | 'loading' | 'ready' | 'fallback'>('idle');
   const [renderStarted, setRenderStarted] = useState(false);
+  const [slowStart, setSlowStart] = useState(false);
   const [active, setActive] = useState(true);
   const [chapter, setChapter] = useState(-1);
   const onReady = useCallback(() => setScene((current) => current === 'fallback' ? current : 'ready'), []);
@@ -50,9 +51,9 @@ export function Hero({ onBook }: { onBook: (treatment?: string) => void }) {
 
   useEffect(() => {
     if (scene !== 'loading') return;
-    const timer = window.setTimeout(onError, 10000);
+    const timer = window.setTimeout(() => setSlowStart(true), 6500);
     return () => window.clearTimeout(timer);
-  }, [scene, onError]);
+  }, [scene]);
 
   useEffect(() => {
     if (!stage.current) return;
@@ -62,7 +63,7 @@ export function Hero({ onBook }: { onBook: (treatment?: string) => void }) {
   }, []);
 
   const story = !mode.reduced && scene !== 'fallback' && chapter >= 0 ? chapters[chapter] : null;
-  const pin = mode.initialized && !mode.reduced && scene !== 'fallback';
+  const pin = mode.initialized && !mode.reduced && scene === 'ready';
   const progress = scene === 'ready' ? 100 : renderStarted ? 70 : 30;
 
   useLayoutEffect(() => {
@@ -115,7 +116,7 @@ export function Hero({ onBook }: { onBook: (treatment?: string) => void }) {
             {chapters.map((item, index) => <i key={item.treatment} data-current={index === chapter} />)}
           </div>}
         </div>
-        {(scene === 'loading' || scene === 'ready') && <div className="preloader" data-complete={scene === 'ready'} role="progressbar" aria-label="Preparing the 3D scene" aria-valuenow={progress}><span>Preparing the 3D scene</span><span>{progress}%</span><i style={{ width: `${progress}%` }} /></div>}
+        {!slowStart && (scene === 'loading' || scene === 'ready') && <div className="preloader" data-complete={scene === 'ready'} role="progressbar" aria-label="Preparing the 3D scene" aria-valuenow={progress}><span>Preparing the 3D scene</span><span>{progress}%</span><i style={{ width: `${progress}%` }} /></div>}
       </div>
     </div>
     {pin && <ScrollRig section={section} stage={stage} rig={rig} compact={mode.compact} reduced={mode.reduced} onChapter={setChapter} />}
