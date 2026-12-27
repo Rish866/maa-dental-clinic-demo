@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Maa Dental Clinic, a sample dental clinic website with an interactive 3D tooth.">
+  <title>Maa Dental Clinic · A little more reason to smile</title>
+  <style>/* INLINE_STYLES */</style>
+</head>
+<body>
+  <header class="header shell">
+    <a class="brand" href="#home"><span class="mark" aria-hidden="true">✦</span>Maa Dental<span class="clinic">Clinic</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#treatments">Treatments</a>
+      <a href="#visit">Visit us</a>
+    </nav>
+    <a class="button header-cta" href="#appointment">Book a visit <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="home" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> FAMILY DENTAL CARE</p>
+        <h1 id="hero-title">A little more<br>reason to <em>smile.</em></h1>
+        <p class="intro">Gentle dental care for the whole family, from your first check-up to a smile you feel good about.</p>
+        <div class="hero-links">
+          <a class="button primary" href="#appointment">Book an appointment <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#treatments">Explore treatments <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="viewer" id="viewer">
+        <div class="ring ring-outer" aria-hidden="true"></div>
+        <div class="ring ring-inner" aria-hidden="true"></div>
+        <span class="spark spark-one" aria-hidden="true">✦</span>
+        <span class="spark spark-two" aria-hidden="true">✧</span>
+        <div class="tooth-fallback" aria-hidden="true">🦷</div>
+        <div class="stage" id="tooth-stage" role="group" aria-label="Interactive 3D tooth" aria-describedby="tooth-help"></div>
+        <div class="stage-caption">
+          <span id="tooth-help">3D viewer loading</span>
+          <button class="reset" id="reset-tooth" type="button" aria-label="Reset 3D tooth view" title="Reset view" hidden>↺</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="treatments" id="treatments" aria-labelledby="treatments-title">
+      <p class="eyebrow"><span></span> OUR TREATMENTS</p>
+      <h2 id="treatments-title">Care for every smile.</h2>
+      <div class="cards">
+        <article><span class="service-icon" aria-hidden="true">＋</span><h3>Check-ups &amp; cleaning</h3><p>Routine exams and professional cleaning to help you stay on top of your oral health.</p></article>
+        <article><span class="service-icon" aria-hidden="true">✧</span><h3>Smile aesthetics</h3><p>Talk through whitening and cosmetic options that fit your goals.</p></article>
+        <article><span class="service-icon" aria-hidden="true">♡</span><h3>Restorative care</h3><p>Explore fillings, crowns, and ways to restore a tooth’s comfort and function.</p></article>
+      </div>
+    </section>
+
+    <section class="visit" id="visit" aria-labelledby="visit-title">
+      <div>
+        <p class="eyebrow"><span></span> PLAN YOUR VISIT</p>
+        <h2 id="visit-title">Let’s get you smiling.</h2>
+        <p class="visit-copy">Try the appointment form to see how a patient could request a visit.</p>
+        <dl><dt>Sample clinic hours</dt><dd>Mon–Sat · 10:00 AM–7:00 PM<br>Sunday · Closed</dd></dl>
+      </div>
+      <form id="appointment">
+        <h3>Request a visit</h3>
+        <p class="form-note">Demo form. Use sample details here.</p>
+        <label for="patient">Your name</label>
+        <input id="patient" name="patient" required maxlength="80" placeholder="e.g. Asha Sharma">
+        <label for="treatment">What can we help with?</label>
+        <select id="treatment" name="treatment" required>
+          <option value="">Choose a treatment</option>
+          <option>Check-up &amp; cleaning</option>
+          <option>Smile aesthetics</option>
+          <option>Restorative care</option>
+          <option>Something else</option>
+        </select>
+        <button class="button primary" type="submit">Try demo booking <span aria-hidden="true">↗</span></button>
+        <p class="form-status" id="form-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Maa Dental Clinic</span><span>Website demo · Sample clinic information</span></footer>
+  <script>/* INLINE_SCRIPT */</script>
+</body>
+</html>
